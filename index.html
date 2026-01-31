@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Compras</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Lista de Compras Pro - Interactiva</title>
+
+    <style>
+
+        :root {
+
+            --carne: #ffb3b3; 
+
+            --panes: #ffdfba; 
+
+            --tapas: #ffcce6; 
+
+            --verduras: #ffffcc; 
+
+            --aderezos: #d1f2d1; 
+
+            --extras: #c2e0ff; 
+
+        }
+
+        body {
+
+            font-family: 'Segoe UI', Arial, sans-serif;
+
+            background-color: #000;
+
+            margin: 0;
+
+            padding: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            height: 100vh;
+
+            overflow: hidden;
+
+        }
+
+        /* Botones superiores + */
+
+        .header-plus {
+
+            display: grid;
+
+            grid-template-columns: repeat(6, 1fr);
+
+            gap: 4px;
+
+            padding: 10px 5px;
+
+            background: #1a1a1a;
+
+        }
+
+        .add-btn {
+
+            background: #333;
+
+            color: #00ff00;
+
+            border: 1px solid #444;
+
+            padding: 3px 0;
+
+            font-size: 1.1rem;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+        }
+
+        /* Área de Scroll de la grilla */
+
+        .main-scroll {
+
+            flex: 1;
+
+            overflow-y: auto;
+
+            display: grid;
+
+            grid-template-columns: repeat(6, 1fr);
+
+            gap: 4px;
+
+            padding: 5px;
+
+            align-content: start;
+
+        }
+
+        .column {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 8px;
+
+        }
+
+        /* Estilo de la Tecla */
+
+        .key-container {
+
+            position: relative;
+
+            width: 100%;
+
+        }
+
+        .key {
+
+            width: 100%;
+
+            aspect-ratio: 1 / 1.2;
+
+            border-radius: 8px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            transition: all 0.2s ease;
+
+            border: 1px solid rgba(0,0,0,0.2);
+
+            overflow: hidden;
+
+            opacity: 0.8;
+
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+
+        }
+
+        /* Texto centrado y con margen superior para no chocar con la X */
+
+        .key textarea {
+
+            flex: 1;
+
+            width: 100%;
+
+            background: transparent;
+
+            border: none;
+
+            color: #000;
+
+            font-size: 0.65rem;
+
+            text-align: center;
+
+            font-weight: bold;
+
+            resize: none;
+
+            padding: 18px 2px 2px 2px; /* Margen superior para evitar la X */
+
+            box-sizing: border-box;
+
+            outline: none;
+
+            display: flex;
+
+            align-items: center;
+
+        }
+
+        /* Botón activador ▶️ */
+
+        .activate-trigger {
+
+            background: rgba(0,0,0,0.08);
+
+            border: none;
+
+            padding: 4px 0;
+
+            font-size: 0.8rem;
+
+            cursor: pointer;
+
+        }
+
+        /* Botón eliminar (X) más pequeño y discreto */
+
+        .del-x {
+
+            position: absolute;
+
+            top: 2px;
+
+            right: 2px;
+
+            background: rgba(255, 0, 0, 0.7);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 50%;
+
+            width: 14px;
+
+            height: 14px;
+
+            font-size: 8px;
+
+            z-index: 10;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            cursor: pointer;
+
+        }
+
+        /* Colores de las 6 columnas */
+
+        .cat-0 { background-color: var(--carne); }
+
+        .cat-1 { background-color: var(--panes); }
+
+        .cat-2 { background-color: var(--tapas); }
+
+        .cat-3 { background-color: var(--verduras); }
+
+        .cat-4 { background-color: var(--aderezos); }
+
+        .cat-5 { background-color: var(--extras); }
+
+        /* Iluminación al activar */
+
+        .key.active {
+
+            opacity: 1;
+
+            box-shadow: 0 0 15px 5px rgba(255,255,255,0.9);
+
+            border: 2px solid #fff;
+
+            transform: scale(0.95);
+
+        }
+
+        
+
+        .key.active .activate-trigger {
+
+            background: #000;
+
+            color: #fff;
+
+        }
+
+        /* Footer con botones de acción */
+
+        .footer {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr 1.5fr;
+
+            gap: 4px;
+
+            padding: 12px;
+
+            background: #111;
+
+            border-top: 1px solid #333;
+
+        }
+
+        .btn-footer {
+
+            padding: 8px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            font-weight: bold;
+
+            color: white;
+
+            font-size: 0.9rem;
+
+            cursor: pointer;
+
+        }
+
+        .btn-clear { background: #444; }
+
+        .btn-save { background: #007bff; }
+
+        .btn-send { background: #25D366; }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="header-plus" id="header-btns"></div>
+
+    <div class="main-scroll" id="main-grid">
+
+        <div class="column" id="col-0"></div>
+
+        <div class="column" id="col-1"></div>
+
+        <div class="column" id="col-2"></div>
+
+        <div class="column" id="col-3"></div>
+
+        <div class="column" id="col-4"></div>
+
+        <div class="column" id="col-5"></div>
+
+    </div>
+
+    <div class="footer">
+
+        <button class="btn-footer btn-clear" onclick="resetSelection()">🔄 Reset</button>
+
+        <button class="btn-footer btn-save" onclick="saveData()">💾 Guardar</button>
+
+        <button class="btn-footer btn-send" onclick="sendWhatsApp()">📱 Enviar</button>
+
+    </div>
+
+    <script>
+
+        // Datos extraídos de tus imágenes
+
+        const prefilledData = [
+
+            ["Carne", "Pollo", "Chori", "Bifes", "Matambre", "Mila P", "Mila C", "Bondiola", "Salchi parrillera", "Carne picada"], 
+
+            ["Sliders", "Pan burger", "Pan lomito", "Pan chori"], 
+
+            ["Tapas E.", "Rapiditas", "Pan rallado"], 
+
+            ["Lechuga", "Tomate", "Cebolla", "Papas", "Verdeo"], 
+
+            ["Mayonesa", "Cheddar", "Salsa", "Huevo", "Leche", "Salchichas", "Jamón", "Queso", "Roquefort"], 
+
+            ["Bande. 2", "Bande. 3", "Film", "Parafinado", "Bolsa 2", "Bolsa 3", "Bp 2", "Bp 3", "Papel blanco", "Caja G", "Caja Ch", "Pinche"]
+
+        ];
+
+        function capitalize(str) {
+
+            if (!str) return "";
+
+            return str.charAt(0).toUpperCase() + str.slice(1);
+
+        }
+
+        function createKeyElement(colIndex, text = "", isActive = false) {
+
+            const container = document.createElement('div');
+
+            container.className = 'key-container';
+
+            const key = document.createElement('div');
+
+            key.className = `key cat-${colIndex} ${isActive ? 'active' : ''}`;
+
+            
+
+            const textarea = document.createElement('textarea');
+
+            textarea.value = capitalize(text);
+
+            textarea.placeholder = "...";
+
+            const trigger = document.createElement('button');
+
+            trigger.className = 'activate-trigger';
+
+            trigger.innerHTML = '▶️';
+
+            trigger.onclick = () => key.classList.toggle('active');
+
+            const delBtn = document.createElement('button');
+
+            delBtn.className = 'del-x';
+
+            delBtn.innerText = '×';
+
+            delBtn.onclick = () => container.remove();
+
+            key.appendChild(textarea);
+
+            key.appendChild(trigger);
+
+            container.appendChild(key);
+
+            container.appendChild(delBtn);
+
+            
+
+            return container;
+
+        }
+
+        function addKey(colIndex, text = "", isActive = false) {
+
+            const col = document.getElementById(`col-${colIndex}`);
+
+            col.appendChild(createKeyElement(colIndex, text, isActive));
+
+        }
+
+        // Función para Guardar texto y estado
+
+        function saveData() {
+
+            let data = [];
+
+            for (let i = 0; i < 6; i++) {
+
+                let items = [];
+
+                document.getElementById(`col-${i}`).querySelectorAll('.key-container').forEach(k => {
+
+                    items.push({
+
+                        text: k.querySelector('textarea').value,
+
+                        active: k.querySelector('.key').classList.contains('active')
+
+                    });
+
+                });
+
+                data.push(items);
+
+            }
+
+            localStorage.setItem('shoppingDataV5', JSON.stringify(data));
+
+            alert("¡Lista guardada!");
+
+        }
+
+        // Función Reset: Solo apaga las luces
+
+        function resetSelection() {
+
+            const allKeys = document.querySelectorAll('.key');
+
+            allKeys.forEach(key => {
+
+                key.classList.remove('active');
+
+            });
+
+            alert("Selecciones limpiadas. Los nombres se mantienen.");
+
+        }
+
+        function loadData() {
+
+            const header = document.getElementById('header-btns');
+
+            for(let i=0; i<6; i++) {
+
+                const b = document.createElement('button');
+
+                b.className = 'add-btn';
+
+                b.innerText = '+';
+
+                b.onclick = () => addKey(i);
+
+                header.appendChild(b);
+
+            }
+
+            const saved = localStorage.getItem('shoppingDataV5');
+
+            if (saved) {
+
+                JSON.parse(saved).forEach((cols, i) => {
+
+                    cols.forEach(item => addKey(i, item.text, item.active));
+
+                });
+
+            } else {
+
+                prefilledData.forEach((cols, i) => {
+
+                    cols.forEach(txt => addKey(i, txt));
+
+                });
+
+            }
+
+        }
+
+        function sendWhatsApp() {
+
+            const activeKeys = document.querySelectorAll('.key.active');
+
+            let items = [];
+
+            activeKeys.forEach(k => {
+
+                const val = k.querySelector('textarea').value.trim();
+
+                if(val) items.push(capitalize(val));
+
+            });
+
+            if(items.length === 0) return alert("Primero activa los productos con ▶️");
+
+            let msg = "*LISTA DE COMPRAS*%0A--------------------%0A" + items.map(i => "• " + i).join("%0A");
+
+            window.open(`https://wa.me/?text=${msg}`, '_blank');
+
+        }
+
+        loadData();
+
+    </script>
+
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
